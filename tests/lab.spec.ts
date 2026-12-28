@@ -1,0 +1,49 @@
+import { test, expect } from "@playwright/test";
+for (const width of [1280, 375])
+  test("OS Lab " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const click = (name: string) =>
+      page.getByRole("button", { name, exact: true }).click();
+    const check = async () =>
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    await page.goto("/");
+    await check();
+    for (const title of ["CPU 排程", "程序同步", "頁面置換"]) {
+      await page.getByRole("link", { name: new RegExp(title) }).click();
+      await expect(page.getByRole("heading", { name: title })).toBeVisible();
+      await check();
+      if (title === "CPU 排程") {
+        await click("SJF");
+        await page.getByTitle("下一步").click();
+        await expect(page.locator(".hint")).toContainText("P3");
+        await page.getByLabel("RR 時間片").fill("0");
+        await expect(page.locator(".hint")).toContainText("整數");
+        await click("基礎範例");
+        await expect(page.locator("table")).toContainText("4.33");
+      } else if (title === "程序同步") {
+        for (const x of "ABABAB") await click("執行 " + x + " 下一步");
+        await expect(page.locator(".counter")).toHaveText("1");
+        await click("交錯範例");
+        await page.getByLabel("倍速").selectOption("4");
+        await click("播放");
+        await expect(page.getByText(/Mutex\s+2 · 已執行 6/)).toBeVisible();
+        await click("Mutex");
+        for (const x of "ABAABBB") await click("執行 " + x + " 下一步");
+        await expect(page.locator(".counter")).toHaveText("2");
+      } else {
+        await click("LRU");
+        await page.getByLabel("倍速").selectOption("4");
+        await click("播放");
+        await expect(page.locator("main header")).toContainText("缺頁 4");
+        await click("Belady 異常");
+        await expect(page.locator(".hint").last()).toContainText("9 → 10");
+      }
+      await check();
+      await page.getByText("返回首頁").click();
+    }
+    expect(errors).toEqual([]);
+  });
