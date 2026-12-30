@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, Component, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { usePaperFlight } from "./motion";
 import {
   Cpu,
   Layers,
@@ -13,8 +14,10 @@ import {
   RotateCcw,
   Lightbulb,
   Shuffle,
+  KeyRound,
+  Hourglass,
 } from "lucide-react";
-import { schedule, memory, paths, replay } from "./engine";
+import { schedule, memory, paths, replay, initial } from "./engine";
 import "@fontsource/caveat/latin-600.css";
 import "@fontsource/iansui/400.css";
 import "./style.css";
@@ -68,6 +71,9 @@ function Home() {
       {names.map((x, i) => (
         <a key={x} className={"object obj" + i} href={"./task" + (i + 1) + "/"}>
           <i className={"cut cut" + i} />
+          <svg className="pencil-arrow" aria-hidden="true" viewBox="0 0 60 64">
+            <path d="M51 58Q64 14 9 10M22 3L7 10L19 23" />
+          </svg>
           <span>
             <em>0{i + 1}</em> {x} <ArrowUpRight size={18} />
           </span>
@@ -367,9 +373,21 @@ function CPUView({
     { i, bar } = usePlayer(run.steps.length),
     s = run.steps[i - 1],
     next = run.steps[i];
+  const returned = s?.id && s.jobs[s.id - 1].left > 0;
+  const panel = usePaperFlight(
+    i,
+    s?.id
+      ? [
+          ".incoming",
+          ".processor",
+          returned ? ".queue strong:last-child" : ".stamp",
+        ]
+      : [],
+    "P" + s?.id,
+  );
   return (
     <main>
-      <section>
+      <section ref={panel}>
         <header>
           <small>CPU　/　{i ? mode : "READY"}</small>
           <b>t = {s?.t || 0} ms</b>
@@ -381,6 +399,23 @@ function CPUView({
               ? "P" + s.id + " 執行 " + (s.t - s.from) + " ms"
               : "CPU 閒置"}
         </h2>
+        <div className="runway" key={"run" + i}>
+          <div className="incoming">{s?.id ? "P" + s.id : "—"}</div>
+          <span>→</span>
+          <div className="processor">
+            <Cpu size={22} /> CPU
+          </div>
+          <span>→</span>
+          {s?.id ? (
+            returned ? (
+              <b>↴ 回隊尾</b>
+            ) : (
+              <b className="stamp">完成 ✓</b>
+            )
+          ) : (
+            <b>{s ? "閒置" : "待命"}</b>
+          )}
+        </div>
         <div className="row queue" key={i}>
           就緒佇列{" "}
           {(s?.queue ?? next.ready).map((id) => (
@@ -485,6 +520,7 @@ class Boundary extends Component<{ children: ReactNode }> {
   }
 }
 function Sync() {
+  const [session, restart] = useState(0);
   const [lock, toggle] = useState(false),
     [path, set] = useState(""),
     [preset, load] = useState("");
@@ -496,12 +532,14 @@ function Sync() {
           value={lock ? "Mutex" : "無鎖"}
           set={(x) => {
             toggle(x === "Mutex");
+            restart((v) => v + 1);
             set("");
             load("");
           }}
         />
         <button
           onClick={() => {
+            restart((v) => v + 1);
             set("");
             load("");
           }}
@@ -512,6 +550,7 @@ function Sync() {
           <button
             key={p}
             onClick={() => {
+              restart((v) => v + 1);
               set("");
               load(p);
             }}
@@ -521,7 +560,7 @@ function Sync() {
         ))}
       </div>
       <SyncView
-        key={String(lock) + preset}
+        key={session + String(lock) + preset}
         {...{ path, lock, set, preset, load }}
       />
     </>
@@ -552,15 +591,23 @@ function SyncView({
       : h,
   );
   const { i, bar, go } = usePlayer(history.length - 1),
-    s = history[i],
+    s = history[i] ?? initial,
     done = s.pc.every((x) => x === 3);
+  const actor = i ? s.pc.findIndex((p, k) => p !== history[i - 1].pc[k]) : -1;
+  const reg = ".register" + actor;
+  const op = s.pc[actor];
+  const panel = usePaperFlight(
+    i,
+    op === 1 ? [".counter", reg] : op === 3 ? [reg, ".counter"] : [],
+    String(s.reg[actor]),
+  );
   const other = replay(
     (requests + (!lock ? suffix : "")).slice(0, i),
     !lock,
   ).at(-1)!;
   return (
     <main>
-      <section>
+      <section ref={panel}>
         <header>
           <small>SHARED COUNTER</small>
           <b>
@@ -587,7 +634,13 @@ function SyncView({
         )}
         <div className="threads">
           {["A", "B"].map((x, k) => (
-            <article key={x}>
+            <article key={x} className={actor === k ? "writing" : ""}>
+              {s.owner === k && (
+                <KeyRound className="held" aria-label="持有鑰匙" />
+              )}
+              {s.waiting === k && s.owner >= 0 && (
+                <Hourglass className="waiting" aria-label="等待解鎖" />
+              )}
               <Figure waiting={s.waiting === k && s.owner >= 0} />
               <h3>
                 Thread {x}　
@@ -597,7 +650,12 @@ function SyncView({
                     ? "完成"
                     : ""}
               </h3>
-              <p>暫存器　{s.reg[k] ?? "—"}</p>
+              <p>
+                暫存器　
+                <b key={s.pc[k]} className={"register" + k}>
+                  {s.reg[k] ?? "—"}
+                </b>
+              </p>
               <div className="row">
                 {["LOAD", "ADD", "STORE"].map((op, j) => (
                   <strong key={op} className={s.pc[k] === j ? "active" : ""}>
@@ -757,12 +815,17 @@ function MemView({ raw, n, mode }: { raw: string; n: number; mode: string }) {
     { i, bar } = usePlayer(steps.length),
     s = steps[i - 1],
     fault = s?.faults || 0;
+  const panel = usePaperFlight(
+    i,
+    s && !s.hit ? [".accessed", ".selected h2"] : [],
+    String(s?.page),
+  );
   const grid = strategies.map((m) =>
     Array.from({ length: 10 }, (_, j) => memory(seq, j + 1, m).faults),
   );
   return (
     <main>
-      <section>
+      <section ref={panel}>
         <header>
           <small>{mode} / FRAMES</small>
           <b>
@@ -772,7 +835,10 @@ function MemView({ raw, n, mode }: { raw: string; n: number; mode: string }) {
         </header>
         <div className="row">
           {seq.map((x, k) => (
-            <strong key={k} className={k === i ? "active" : ""}>
+            <strong
+              key={k}
+              className={k === i ? "active" : k === i - 1 ? "accessed" : ""}
+            >
               {x}
             </strong>
           ))}
@@ -782,6 +848,25 @@ function MemView({ raw, n, mode }: { raw: string; n: number; mode: string }) {
             <article key={k} className={s?.slot === k ? "selected" : ""}>
               <small>F{k + 1}</small>
               <h2>{x ?? "—"}</h2>
+              {s?.slot === k && (
+                <div key={i} className="annotation">
+                  {s.old !== null && (
+                    <span aria-hidden="true" className="discard">
+                      {s.old}
+                    </span>
+                  )}
+                  <svg viewBox="0 0 92 58" aria-hidden="true">
+                    <path d="M75 12C50 -4 1 9 5 33S90 63 87 27Q85 7 47 6" />
+                  </svg>
+                  <b>
+                    {s.hit
+                      ? "✓ 命中"
+                      : s.old === null
+                        ? "載入"
+                        : "換出 " + s.old}
+                  </b>
+                </div>
+              )}
               {x !== null && mode !== "OPT" && (
                 <small>
                   {mode === "FIFO" ? "載入" : "使用"} #{s.stamps[k] + 1}

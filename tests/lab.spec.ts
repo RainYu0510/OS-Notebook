@@ -13,16 +13,22 @@ for (const width of [1280, 375])
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator(".object")).toHaveCount(3);
-    await page.screenshot({path:"test-results/home"+width+".png"});
+    await page.screenshot({ path: "test-results/home" + width + ".png" });
     await check();
     for (const title of ["CPU 排程", "程序同步", "頁面置換"]) {
       await page.getByRole("link", { name: new RegExp(title) }).click();
       await expect(page.getByRole("heading", { name: title })).toBeVisible();
       await check();
       if (title === "CPU 排程") {
+        await page.getByTitle("下一步").click();
+        await expect(page.locator(".runway")).toContainText("回隊尾");
+        await expect(page.locator(".queue strong").last()).toHaveText("P1");
+        await page.getByTitle("上一步").click();
+        await expect(page.locator(".moving-slip")).toHaveCount(0);
         await click("SJF");
         await page.getByTitle("下一步").click();
         await expect(page.locator(".hint")).toContainText("P3");
+        await expect(page.locator(".stamp")).toBeVisible();
         await page.getByLabel("RR 時間片").fill("0");
         await expect(page.locator(".hint")).toContainText("整數");
         await click("基礎範例");
@@ -35,9 +41,19 @@ for (const width of [1280, 375])
         await click("播放");
         await expect(page.getByText(/Mutex\s+2 · 已執行 6/)).toBeVisible();
         await click("Mutex");
+        await click("執行 A 下一步");
+        await expect(page.locator(".held")).toBeVisible();
+        await click("執行 B 下一步");
+        await expect(page.locator(".waiting")).toBeVisible();
+        await click("重新操作");
         for (const x of "ABAABBB") await click("執行 " + x + " 下一步");
         await expect(page.locator(".counter")).toHaveText("2");
       } else {
+        for (let i = 0; i < 4; i++) await page.getByTitle("下一步").click();
+        await expect(page.locator(".annotation")).toContainText("命中");
+        await page.getByTitle("下一步").click();
+        await expect(page.locator(".annotation")).toContainText("換出 1");
+        await check();
         await click("LRU");
         await page.getByLabel("倍速").selectOption("4");
         await click("播放");
