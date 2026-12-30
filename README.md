@@ -1,8 +1,10 @@
 # OS Notebook ｜ 互動式作業系統實驗室
 
-**GitHub Pages**　尚未發布。首次部署後請在此填入工作流程輸出的公開網址。
+**GitHub Pages**　[預定網站網址](https://rainyu0510.github.io/OS-Notebook/)（尚未發布） · [原始碼](https://github.com/RainYu0510/OS-Notebook)
 
 用相同輸入比較不同資源分配策略，透過單步操作觀察每次決策的原因。所有模擬都在瀏覽器內完成。
+
+![桌面上的晶片、掛鎖與記憶體分別通往三個實驗](docs/images/home.jpg)
 
 ## 在本機執行
 
@@ -13,13 +15,15 @@ npm ci
 npm run dev
 ```
 
-首頁可進入三個實驗，點左上角 OS LAB 或「返回首頁」即可切換。修改輸入會重新計算。播放列可暫停、重播、拖曳及調整速度，焦點位於一般頁面時可按左右方向鍵單步操作。小螢幕上的寬表格可左右捲動。
+首頁可進入三個實驗，點左上角 OS Notebook 或「返回首頁」即可切換。修改輸入會重新計算。播放列可暫停、重播、拖曳及調整速度，焦點位於一般頁面時可按左右方向鍵單步操作。小螢幕上的寬表格可左右捲動。
 
 ## 三個實驗
 
 往前一步時，紙片會沿著資料移動的方向飛行。CPU 的紙條會落在隊尾或完成章，執行緒的數字會在共享值和暫存器之間移動，記憶體的紅圈則標出本次存取位置。建議選 0.5× 或 1× 觀察。快轉會取消還沒結束的動畫，倒帶直接還原該步狀態。開啟系統的「減少動態效果」後仍可透過文字、圖示與歷史表核對結果。
 
 ### 01　CPU 排程（task1）
+
+![RR 排程進行四步後的就緒佇列和甘特圖](docs/images/cpu.jpg)
 
 輸入 1–10 個程序的到達時間、工時和 RR 時間片。以毫秒為單位，每一步代表一段執行或閒置。先猜下一個程序，再觀察甘特圖和執行後的就緒佇列。競賽表比較完整結果，星號標出最低平均等待時間。
 
@@ -29,6 +33,8 @@ npm run dev
 
 ### 02　程序同步（task2）
 
+![A 持有鎖並將暫存值加一，B 正在等待](docs/images/sync.jpg)
+
 從共享值 0 開始，自由點選 A、B。每條執行緒依序讀取共享值到自己的暫存器（LOAD）、加一（ADD）、寫回（STORE）。切換 Mutex 後，從 LOAD 到 STORE 都受互斥鎖保護。被擋下的執行緒必須在解鎖後再操作。這是可重現的指令交錯模型。
 
 - 挑戰目標是讓兩者都做完卻只得到 1。自由操作可倒帶改寫歷史。
@@ -36,6 +42,8 @@ npm run dev
 - 展開挑戰區可選擇所有合法交錯。以遞迴列舉保留各自指令次序的 20 條路徑，其中 18 條在無鎖時遺失一次更新。這個比例不代表真實發生機率。
 
 ### 03　頁面置換（task3）
+
+![FIFO 第五步載入頁面 4，換出頁面 1](docs/images/memory.jpg)
 
 輸入 1–60 個頁碼（0–99），以空格或逗號分隔，調整 1–10 個頁框。預測命中或缺頁，再用歷史表核對每一步的頁框內容。
 
@@ -62,9 +70,13 @@ npm run dev
 - `npm run build` 執行 TypeScript 檢查與 Vite 建置。使用 `npm run preview` 預覽 dist。
 - 建置後執行 `npx playwright install chromium` 和 `npm run test:e2e`。已安裝 Edge 的 PowerShell 可改用 `$env:BROWSER_CHANNEL='msedge'; npm run test:e2e`。本機 Edge 1280×800、375×800 兩組視窗測試通過，涵蓋導覽、參數錯誤、更換策略、交錯重播和缺頁統計。
 
+### 重現操作畫面
+
+執行 `npm run test:e2e` 會一併跑過 `tests/screenshots.spec.ts`，在減少動態效果的設定下將四張截圖輸出至 `test-results/`。本頁使用的圖片保存在 `docs/images/`。
+
 ## 發布
 
-將程式碼推至 GitHub 預設分支後，在 Settings → Pages 選擇 GitHub Actions。在 Actions → Publish OS Lab 手動執行 Run workflow。工作流程先測試再發布 dist，完成後把部署網址填在本頁頂端，並檢查三個入口與返回連結。
+將程式碼推至 GitHub 預設分支後，在 Settings → Pages 選擇 GitHub Actions。在 Actions → Publish OS Lab 手動執行 Run workflow。工作流程先測試再發布 dist，完成後核對本頁頂端的網址，移除「尚未發布」，並檢查三個入口與返回連結。
 
 ## AI 協作與引用
 
