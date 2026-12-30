@@ -37,10 +37,26 @@ for (const width of [1280, 375])
         for (const x of "ABABAB") await click("執行 " + x + " 下一步");
         await expect(page.locator(".counter")).toHaveText("1");
         await click("交錯範例");
+        await expect(page.getByRole("button", { name: "暫停" })).toBeVisible();
         await page.getByLabel("倍速").selectOption("4");
-        await click("播放");
         await expect(page.getByText(/Mutex\s+2 · 已執行 6/)).toBeVisible();
+        await expect(page.locator(".outcome")).toContainText("更新遺失");
         await click("Mutex");
+        await expect(
+          page.getByRole("button", { name: "交錯範例" }),
+        ).toHaveAttribute("aria-pressed", "true");
+        await page.getByLabel("倍速").selectOption("4");
+        await expect(page.locator(".outcome")).toContainText("結果 2");
+        await click("循序範例");
+        await expect(page.locator(".sequence span")).toHaveText([
+          "A",
+          "A",
+          "A",
+          "B",
+          "B",
+          "B",
+        ]);
+        await click("自由操作");
         await click("執行 A 下一步");
         await expect(page.locator(".held")).toBeVisible();
         await click("執行 B 下一步");

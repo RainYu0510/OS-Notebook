@@ -7,11 +7,14 @@ test("README illustrations", async ({ page }) => {
     await page.goto(index ? "/task" + index + "/" : "/");
     await page.locator("h1").waitFor();
     if (name === "sync") {
+      await page.setViewportSize({ width: 1280, height: 1120 });
       await page.getByRole("button", { name: "Mutex" }).click();
       for (const id of "ABA")
         await page.getByText("執行 " + id + " 下一步").click();
       await expect(page.locator(".waiting")).toBeVisible();
     }
+    if (name === "memory")
+      await page.setViewportSize({ width: 1280, height: 800 });
     if (name === "cpu" || name === "memory") {
       for (let k = 0; k < (name === "cpu" ? 4 : 5); k++)
         await page.getByTitle("下一步").click();

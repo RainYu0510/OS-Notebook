@@ -116,9 +116,9 @@ function Tabs({
     </div>
   );
 }
-function usePlayer(total: number) {
+function usePlayer(total: number, autoplay = false) {
   const [i, seek] = useState(0),
-    [playing, play] = useState(false),
+    [playing, play] = useState(autoplay),
     [speed, set] = useState(1);
   function go(n: number) {
     play(false);
@@ -519,50 +519,47 @@ class Boundary extends Component<{ children: ReactNode }> {
     );
   }
 }
+const presets: Record<string, string> = {
+  自由操作: "",
+  循序範例: "AAABBB",
+  交錯範例: "ABABAB",
+};
 function Sync() {
-  const [session, restart] = useState(0);
-  const [lock, toggle] = useState(false),
+  const [session, restart] = useState(0),
+    [lock, toggle] = useState(false),
     [path, set] = useState(""),
-    [preset, load] = useState("");
+    [preset, choose] = useState("");
+  function load(p: string) {
+    restart((v) => v + 1);
+    set("");
+    choose(p);
+  }
+  const mode = Object.keys(presets).find((x) => presets[x] === preset);
   return (
     <>
-      <div className="row">
-        <Tabs
-          items={["無鎖", "Mutex"]}
-          value={lock ? "Mutex" : "無鎖"}
-          set={(x) => {
-            toggle(x === "Mutex");
-            restart((v) => v + 1);
-            set("");
-            load("");
-          }}
-        />
-        <button
-          onClick={() => {
-            restart((v) => v + 1);
-            set("");
-            load("");
-          }}
-        >
-          重新操作
-        </button>
-        {["AAABBB", "ABABAB"].map((p, i) => (
-          <button
-            key={p}
-            onClick={() => {
-              restart((v) => v + 1);
-              set("");
-              load(p);
+      <div className="sync-options">
+        <div role="group" aria-label="同步機制">
+          <b>同步機制</b>
+          <Tabs
+            items={["無鎖", "Mutex"]}
+            value={lock ? "Mutex" : "無鎖"}
+            set={(x) => {
+              toggle(x === "Mutex");
+              load(preset);
             }}
-          >
-            {i ? "交錯範例" : "循序範例"}
-          </button>
-        ))}
+          />
+        </div>
+        <div role="group" aria-label="執行模式">
+          <b>執行模式</b>
+          <Tabs
+            items={Object.keys(presets)}
+            value={mode ?? ""}
+            set={(x) => load(presets[x])}
+          />
+          {!mode && <strong className="active">自選順序</strong>}
+        </div>
       </div>
-      <SyncView
-        key={session + String(lock) + preset}
-        {...{ path, lock, set, preset, load }}
-      />
+      <SyncView key={session} {...{ path, lock, set, preset, load }} />
     </>
   );
 }
@@ -590,7 +587,7 @@ function SyncView({
       ? { ...h, note: "無鎖側已完成，等待 Mutex 側補做受阻指令。" }
       : h,
   );
-  const { i, bar, go } = usePlayer(history.length - 1),
+  const { i, bar, go } = usePlayer(history.length - 1, !!preset),
     s = history[i] ?? initial,
     done = s.pc.every((x) => x === 3);
   const actor = i ? s.pc.findIndex((p, k) => p !== history[i - 1].pc[k]) : -1;
@@ -608,6 +605,38 @@ function SyncView({
   return (
     <main>
       <section ref={panel}>
+        <div className="sync-controls">
+          {preset ? (
+            <div className="row sequence">
+              <b>請求順序</b>
+              {[...(preset + suffix)].map((x, k) => (
+                <span
+                  key={k}
+                  className={k === i ? "upcoming" : k < i ? "passed" : ""}
+                >
+                  {k >= preset.length ? "補" : ""}
+                  {x}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className="row">
+              <button onClick={() => load("")}>重新操作</button>點選 A 或 B
+              的下一步，自行安排指令順序。
+            </div>
+          )}
+          {bar}
+        </div>
+        {done && (
+          <div className="outcome" role="status">
+            <b>結果 {s.counter}　</b>
+            {s.counter === 1
+              ? "更新遺失。兩者都讀到 0，第二次寫回的 1 覆蓋了第一次更新。"
+              : lock
+                ? "互斥鎖保護了整段操作，後取得鎖的執行緒讀到 1，再寫回 2。"
+                : "第一條執行緒寫回 1 後，另一條才讀取，因此兩次加一都保留下來。"}
+          </div>
+        )}
         <header>
           <small>SHARED COUNTER</small>
           <b>
@@ -680,10 +709,9 @@ function SyncView({
           ))}
         </div>
         <Hint>{s.note}</Hint>
-        {bar}
         <p>
           {preset
-            ? "範例回放中。按「重新操作」即可自由選擇指令。對照回放會補做 Mutex 受阻的指令，已完成的一側維持結果。"
+            ? "按「自由操作」即可自行選擇指令。對照回放會補做 Mutex 受阻的指令，已完成的一側維持結果。"
             : "LOAD 讀取 → ADD 加一 → STORE 寫回。回到舊步驟再操作會改寫後續歷史。播放鍵可重播已記錄的步驟。"}
         </p>
         <h3>同步對照 · 相同操作請求</h3>
@@ -729,7 +757,7 @@ function SyncView({
                 onClick={() => {
                   set("");
                   load(p);
-                  go(0);
+                  window.scrollTo({ top: 0 });
                 }}
               >
                 {p} → {replay(p, false).at(-1)!.counter}

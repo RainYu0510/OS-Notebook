@@ -848,3 +848,44 @@ article.selected {
     padding: 4px;
   }
 }
+.sync-options,
+.sync-options [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.sync-options {
+  gap: 8px 32px;
+  margin-bottom: 20px;
+}
+.sync-options .row {
+  margin: 0;
+}
+.sync-options [aria-pressed="true"] {
+  box-shadow: 0 2px 0 #59361f;
+}
+.sequence span {
+  padding: 2px 9px;
+  border: 1px solid #aa9266;
+  border-radius: 5px;
+  color: #49361f;
+  font-weight: bold;
+}
+.sequence .passed {
+  background: #dce8df;
+  color: #41564e;
+}
+.sequence .upcoming {
+  background: #f7d47f;
+  outline: 2px solid var(--accent);
+}
+.sync-controls .row:first-child {
+  margin-top: 0;
+}
+.outcome {
+  background: #f8eac4;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-left: 4px solid var(--accent);
+}

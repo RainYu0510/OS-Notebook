@@ -60,3 +60,15 @@ test("opt", () => {
         memory(b, n, m).faults,
       );
 });
+test("FCFS idle example", () => {
+  const run = schedule(
+    [
+      [2, 3],
+      [8, 5],
+      [9, 1],
+    ],
+    "FCFS",
+  );
+  expect(run.wt).toBeCloseTo(4 / 3);
+  expect(run.usage).toBeCloseTo(64.29);
+});
