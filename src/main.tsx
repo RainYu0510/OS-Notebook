@@ -6,7 +6,6 @@ import {
   Workflow,
   ArrowUpRight,
   ArrowLeft,
-  Activity,
   Play,
   Pause,
   SkipBack,
@@ -16,120 +15,80 @@ import {
   Shuffle,
 } from "lucide-react";
 import { schedule, memory, paths, replay } from "./engine";
+import "@fontsource/caveat/latin-600.css";
+import "@fontsource/iansui/400.css";
 import "./style.css";
 const page = Number(location.pathname.match(/\/task([123])\//)?.[1] || 0);
 const names = ["CPU 排程", "程序同步", "頁面置換"],
   en = ["CPU Scheduling", "Process Synchronization", "Page Replacement"],
   icons = [Cpu, Workflow, Layers];
 const colors = [
-  "#77acff",
-  "#c49aff",
-  "#54debd",
-  "#ffb572",
-  "#ff829c",
-  "#81d9ff",
-  "#cbd883",
-  "#ff99ef",
-  "#c8d5ff",
-  "#7fcdbd",
+  "#245474",
+  "#874820",
+  "#22614c",
+  "#795717",
+  "#ac3728",
+  "#405376",
+  "#556620",
+  "#863364",
+  "#624971",
+  "#266051",
 ];
+function Figure({ waiting = false }: { waiting?: boolean }) {
+  return (
+    <svg
+      className="sketch"
+      viewBox="0 0 60 84"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M28 23C13 24 15 4 27 4C42 2 42 24 27 23L29 52L13 79L7 78M29 52L45 77L51 75M28 30L18 44L8 38" />
+      <path
+        d={
+          waiting
+            ? "M28 31L39 45L24 39"
+            : "M28 30L43 34L50 17M46 15L45 9M51 13L54 6M55 17L59 14"
+        }
+      />
+      <path d="M24 13v2m7-2v2m-7 3q4 3 7-1" />
+    </svg>
+  );
+}
 function Home() {
   return (
-    <>
-      <div className="hero">
-        <small>INTERACTIVE LAB　 /　 01 — 03</small>
-        <h1>
-          作業系統實驗室<span>.</span>
-        </h1>
-        <p>從一次排程、一行指令到一次缺頁，逐步觀察電腦如何分配資源。</p>
+    <main className="desk">
+      <div className="title">
+        <h1>OS Notebook</h1>
+        <p>一本會動的作業系統筆記</p>
+        <div>點選桌上的零件，開始實驗</div>
       </div>
-      <div className="cards">
-        {icons.map((Icon, i) => (
-          <a
-            key={i}
-            href={"./task" + (i + 1) + "/"}
-            style={{ "--accent": colors[i] } as React.CSSProperties}
-          >
-            <header>
-              <Icon size={30} />
-              <small>LAB 0{i + 1}</small>
-            </header>
-            <svg viewBox="0 0 280 130" aria-hidden="true">
-              {i === 0 ? (
-                [0, 1, 2].map((k) => (
-                  <g key={k}>
-                    {[0, 1, 2, 3, 4].map((j) => (
-                      <rect
-                        key={j}
-                        x={12 + j * 52}
-                        y={22 + k * 31}
-                        width={48}
-                        height={24}
-                        rx="5"
-                        opacity={0.18 + 0.2 * ((j + 2 * k) % 5)}
-                      />
-                    ))}
-                  </g>
-                ))
-              ) : i === 1 ? (
-                <>
-                  <path
-                    d="M38 25 H75 Q95 25 110 45 L140 65 L170 85 Q185 105 205 105 H242 M38 105 H75 Q95 105 110 85 L170 45 Q185 25 205 25 H242"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                  />
-                  {[
-                    [38, 25],
-                    [38, 105],
-                    [140, 65],
-                    [242, 25],
-                    [242, 105],
-                  ].map(([x, y]) => (
-                    <circle
-                      key={x + y * 10}
-                      cx={x}
-                      cy={y}
-                      r={x === 140 ? 17 : 9}
-                    />
-                  ))}
-                </>
-              ) : (
-                Array.from({ length: 24 }, (_, k) => (
-                  <rect
-                    key={k}
-                    x={20 + (k % 8) * 31}
-                    y={20 + Math.floor(k / 8) * 32}
-                    rx={5}
-                    width={26}
-                    height={26}
-                    opacity={
-                      [1, 2, 8, 10, 16, 17, 18, 21, 22, 14].includes(k)
-                        ? 0.9
-                        : 0.16
-                    }
-                  />
-                ))
-              )}
-            </svg>
-            <small>{en[i]}</small>
-            <h2>{names[i]}</h2>
-            <p>
-              {
-                [
-                  "觀察程序如何輪流使用 CPU，比較等待時間。",
-                  "操作兩條執行緒，找出消失的那一次更新。",
-                  "切換置換策略，探索增加記憶體的效果。",
-                ][i]
-              }
-            </p>
-            <header>
-              進入實驗室 <ArrowUpRight />
-            </header>
-          </a>
-        ))}
-      </div>
-    </>
+      {names.map((x, i) => (
+        <a key={x} className={"object obj" + i} href={"./task" + (i + 1) + "/"}>
+          <i className={"cut cut" + i} />
+          <span>
+            <em>0{i + 1}</em> {x} <ArrowUpRight size={18} />
+          </span>
+          <small>{en[i]}</small>
+        </a>
+      ))}
+      <i className="cut cut3" />
+      <i className="cut cut4" />
+      <i className="cut cut5" />
+      <Figure />
+      <svg
+        className="star"
+        viewBox="0 0 60 60"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
+        <path d="M22 3L29 45L5 12L44 28L3 34L36 3L22 44Z" />
+      </svg>
+    </main>
   );
 }
 function Tabs({
@@ -379,7 +338,10 @@ function Gantt({
             style={{
               flexGrow: x.t - x.from,
               minWidth: Math.max(44, (x.t - x.from) * 12),
-              background: colors[x.id - 1] || "#8492a7",
+              background:
+                "color-mix(in srgb," +
+                (colors[x.id - 1] || "#444") +
+                " 34%,#fff8de)",
             }}
           >
             {x.id ? "P" + x.id : "Idle"}
@@ -626,6 +588,7 @@ function SyncView({
         <div className="threads">
           {["A", "B"].map((x, k) => (
             <article key={x}>
+              <Figure waiting={s.waiting === k && s.owner >= 0} />
               <h3>
                 Thread {x}　
                 {s.waiting === k && s.owner >= 0
@@ -887,9 +850,9 @@ function MemView({ raw, n, mode }: { raw: string; n: number; mode: string }) {
             <g key={j}>
               <path
                 d={"M" + (30 + j * 50) + " 10v125"}
-                stroke={j === n - 1 ? "white" : "#334156"}
+                stroke={j === n - 1 ? "#9d3e29" : "#c5bdab"}
               />
-              <text x={30 + j * 50} y="156" textAnchor="middle" fill="#a2b4cc">
+              <text x={30 + j * 50} y="156" textAnchor="middle" fill="#514839">
                 {j + 1}
               </text>
             </g>
@@ -963,15 +926,20 @@ function App() {
       }
     >
       <nav>
-        <a href={page ? "../" : "./"}>
-          <Activity /> OS LAB
-        </a>
+        <a href={page ? "../" : "./"}>OS Notebook</a>
         {page ? (
           <a href="../">
             <ArrowLeft /> 返回首頁
           </a>
         ) : (
-          <small>OPERATING SYSTEMS　/　V.01</small>
+          <div className="menu">
+            {icons.map((Icon, i) => (
+              <a key={i} href={"./task" + (i + 1) + "/"}>
+                <Icon size={17} />
+                {["CPU", "同步", "記憶體"][i]}
+              </a>
+            ))}
+          </div>
         )}
       </nav>
       {!!page && (
@@ -979,7 +947,10 @@ function App() {
           <small>
             LAB 0{page}　/　{en[page - 1]}
           </small>
-          <h1>{names[page - 1]}</h1>
+          <h1 className="chapter">
+            <i className={"cut cut" + (page - 1)} />
+            {names[page - 1]}
+          </h1>
         </>
       )}
       <View />

@@ -1,4 +1,4 @@
-# OS Lab ｜ 互動式作業系統實驗室
+# OS Notebook ｜ 互動式作業系統實驗室
 
 **GitHub Pages**　尚未發布。首次部署後請在此填入工作流程輸出的公開網址。
 
@@ -66,7 +66,7 @@ npm run dev
 
 ## AI 協作與引用
 
-使用 OpenAI Codex 協助設計介面、撰寫 React 與 TypeScript 程式、建立測試、執行本機驗證和整理文件。AI 協作過程修正了排程測試的比較範圍，以及互斥鎖案例中未補足的寫回請求。上述自動化測試由 Codex 執行。
+首頁與章節的紙質剪貼素材使用 OpenAI 圖像生成工具製作，手繪線條使用 SVG。字型採用 Fontsource 的 Caveat 與芫荽 Iansui（SIL Open Font License）。另使用 OpenAI Codex 協助設計介面、撰寫 React 與 TypeScript 程式、建立測試、執行本機驗證和整理文件。AI 協作過程修正了排程測試的比較範圍，以及互斥鎖案例中未補足的寫回請求。上述自動化測試由 Codex 執行。
 
 **個人修改與驗證紀錄**　尚未填寫。繳交前請依自己實際操作、手算核對與修改內容補充。
 

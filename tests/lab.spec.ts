@@ -11,6 +11,9 @@ for (const width of [1280, 375])
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);
     await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator(".object")).toHaveCount(3);
+    await page.screenshot({path:"test-results/home"+width+".png"});
     await check();
     for (const title of ["CPU 排程", "程序同步", "頁面置換"]) {
       await page.getByRole("link", { name: new RegExp(title) }).click();
