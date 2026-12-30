@@ -76,7 +76,9 @@ npm run dev
 
 ## 發布
 
-將程式碼推至 GitHub 預設分支後，在 Settings → Pages 選擇 GitHub Actions。在 Actions → Publish OS Lab 手動執行 Run workflow。工作流程先測試再發布 dist，完成後核對本頁頂端的網址，移除「尚未發布」，並檢查三個入口與返回連結。
+首次設定時，在 Settings → Pages 選擇 GitHub Actions。每次推送到 `main`，GitHub 都會自動執行 **Publish OS Lab**。測試與建置成功後，工作流程會將 `dist` 發布到 GitHub Pages。
+
+如需重新發布，可在 Actions → Publish OS Lab 選擇 **Run workflow**，指定 `main` 後執行。首次部署成功後，請核對本頁頂端的網址，移除「尚未發布」標記，並檢查三個入口與返回首頁的連結。
 
 ## AI 協作與引用
 
