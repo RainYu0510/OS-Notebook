@@ -1,6 +1,6 @@
 # OS Notebook ｜ 互動式作業系統實驗室
 
-**GitHub Pages**　[預定網站網址](https://rainyu0510.github.io/OS-Notebook/)（尚未發布） · [原始碼](https://github.com/RainYu0510/OS-Notebook)
+**GitHub Pages**　[https://rainyu.dev/OS-Notebook/](https://rainyu.dev/OS-Notebook/) · [原始碼](https://github.com/RainYu0510/OS-Notebook)
 
 用相同輸入比較不同資源分配策略，透過單步操作觀察每次決策的原因。所有模擬都在瀏覽器內完成。
 
@@ -78,7 +78,7 @@ npm run dev
 
 首次設定時，在 Settings → Pages 選擇 GitHub Actions。每次推送到 `main`，GitHub 都會自動執行 **Publish OS Lab**。測試與建置成功後，工作流程會將 `dist` 發布到 GitHub Pages。
 
-如需重新發布，可在 Actions → Publish OS Lab 選擇 **Run workflow**，指定 `main` 後執行。首次部署成功後，請核對本頁頂端的網址，移除「尚未發布」標記，並檢查三個入口與返回首頁的連結。
+如需重新發布，可在 Actions → Publish OS Lab 選擇 **Run workflow**，指定 `main` 後執行。部署完成後，請檢查三個實驗入口與返回首頁的連結。
 
 ## AI 協作與引用
 
