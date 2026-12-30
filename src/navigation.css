@@ -1,0 +1,117 @@
+.menu {
+  display: flex;
+  gap: 8px;
+}
+.menu a {
+  border-radius: 40px;
+  background: #dfcca678;
+  padding: 7px 17px;
+  font: 600 15px/1.4 system-ui;
+  min-height: 42px;
+  transition: background 0.17s;
+  white-space: nowrap;
+  gap: 8px;
+}
+.menu a:is(:hover, :focus-visible, :active, [aria-current]) {
+  background: #cbb88ccc;
+}
+.menu a:focus-visible {
+  outline: 2px dashed #5c4126;
+  outline-offset: 3px;
+}
+.menu .ink-icon {
+  width: 25px;
+  height: 25px;
+  color: #201b14;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.45;
+  fill: none;
+  overflow: visible;
+}
+.ink-icon g,
+.ink-icon {
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.35, 1.4);
+}
+.sheet0 {
+  transform: translate(-4px, -1px) rotate(-10deg);
+}
+.sheet2 {
+  transform: translate(2px, 1px) rotate(6deg);
+}
+.sheet1 {
+  transform: translate(1px, 2px);
+}
+.flutter {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 50;
+}
+.flutter i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 15px;
+  background: repeating-linear-gradient(#efe2c7 0 2px, #332d21 2px 3px);
+  border: 1.5px solid #211b13;
+  box-shadow: inset 0 0 0 2px #efe2c7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu a:is(:hover, :focus-visible, :active) .spark {
+    transform: rotate(200deg) scale(1.1);
+  }
+  .menu a:is(:hover, :focus-visible, :active) .watch {
+    animation: blink 0.38s;
+  }
+  .menu a:is(:hover, :focus-visible, :active) .sheet0 {
+    transform: translateX(-7px) rotate(-29deg);
+  }
+  .menu a:is(:hover, :focus-visible, :active) .sheet2 {
+    transform: translateX(7px) rotate(30deg);
+  }
+  .menu a:is(:hover, :focus-visible, :active) .sheet1 {
+    transform: translateY(-4px);
+  }
+  .menu a[href="../"]:is(:hover, :focus-visible, :active) .ink-icon {
+    transform: translateX(-5px) rotate(-18deg);
+  }
+  .menu a:active .ink-icon {
+    transform: scale(0.85);
+  }
+}
+@keyframes blink {
+  35% {
+    transform: scaleY(0.1);
+  }
+  70% {
+    transform: scaleY(1.12);
+  }
+}
+@media (max-width: 760px) {
+  nav:has(.menu) {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 66px;
+    justify-content: center;
+    padding: 10px 0;
+  }
+  .menu {
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .menu a {
+    font-size: 13px;
+    padding: 6px 9px;
+    gap: 4px;
+  }
+  .menu .ink-icon {
+    width: 19px;
+    height: 19px;
+  }
+}

@@ -1,12 +1,10 @@
+import { NotebookNav } from "./NotebookNav";
 import { useState, useEffect, useRef, Component, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { usePaperFlight } from "./motion";
 import {
   Cpu,
-  Layers,
-  Workflow,
   ArrowUpRight,
-  ArrowLeft,
   Play,
   Pause,
   SkipBack,
@@ -23,8 +21,7 @@ import "@fontsource/iansui/400.css";
 import "./style.css";
 const page = Number(location.pathname.match(/\/task([123])\//)?.[1] || 0);
 const names = ["CPU 排程", "程序同步", "頁面置換"],
-  en = ["CPU Scheduling", "Process Synchronization", "Page Replacement"],
-  icons = [Cpu, Workflow, Layers];
+  en = ["CPU Scheduling", "Process Synchronization", "Page Replacement"];
 const colors = [
   "#245474",
   "#874820",
@@ -1038,23 +1035,7 @@ function App() {
         { "--accent": colors[page - 1] || colors[2] } as React.CSSProperties
       }
     >
-      <nav>
-        <a href={page ? "../" : "./"}>OS Notebook</a>
-        {page ? (
-          <a href="../">
-            <ArrowLeft /> 返回首頁
-          </a>
-        ) : (
-          <div className="menu">
-            {icons.map((Icon, i) => (
-              <a key={i} href={"./task" + (i + 1) + "/"}>
-                <Icon size={17} />
-                {["CPU", "同步", "記憶體"][i]}
-              </a>
-            ))}
-          </div>
-        )}
-      </nav>
+      <NotebookNav page={page} />
       {!!page && (
         <>
           <small>

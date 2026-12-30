@@ -1,4 +1,22 @@
 import { test, expect } from "@playwright/test";
+test("手繪導覽與減少動態效果", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const menu = page.locator(".menu");
+  await menu.getByText("CPU").hover();
+  await expect(menu.locator(".pupils")).toHaveAttribute("transform", /translate/);
+  await menu.getByText("記憶體").hover();
+  await expect(menu.locator(".flutter i")).toHaveCount(14);
+  await expect(menu.locator(".flutter")).toHaveCount(0);
+  await menu.getByText("CPU").click();
+  await expect(menu.locator("[aria-current]")).toHaveText("CPU");
+  await menu.getByText("同步").focus();
+  await page.keyboard.press("Enter");
+  await expect(menu.locator("[aria-current]")).toHaveText("同步");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await menu.getByText("記憶體").hover();
+  await expect(menu.locator(".flutter")).toHaveCount(0);
+});
 for (const width of [1280, 375])
   test("OS Lab " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

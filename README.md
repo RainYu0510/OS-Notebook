@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-首頁可進入三個實驗，點左上角 OS Notebook 或「返回首頁」即可切換。修改輸入會重新計算。播放列可暫停、重播、拖曳及調整速度，焦點位於一般頁面時可按左右方向鍵單步操作。小螢幕上的寬表格可左右捲動。
+每個頁面都可用上方的 CPU、同步、記憶體按鈕切換實驗，點左上角 OS Notebook 或「返回首頁」即可切換。修改輸入會重新計算。播放列可暫停、重播、拖曳及調整速度，焦點位於一般頁面時可按左右方向鍵單步操作。小螢幕上的寬表格可左右捲動。
 
 ## 三個實驗
 
@@ -86,5 +86,7 @@ npm run dev
 首頁與章節的紙質剪貼素材使用 OpenAI 圖像生成工具製作，手繪線條使用 SVG。字型採用 Fontsource 的 Caveat 與芫荽 Iansui（SIL Open Font License）。另使用 OpenAI Codex 協助設計介面、撰寫 React 與 TypeScript 程式、建立測試、執行本機驗證和整理文件。AI 協作過程修正了排程測試的比較範圍，以及互斥鎖案例中未補足的寫回請求。上述自動化測試由 Codex 執行。
 
 **個人修改與驗證紀錄**　尚未填寫。繳交前請依自己實際操作、手算核對與修改內容補充。
+
+頁首互動設計參考 [Josh 的作品網站](https://webdesign.kernjosh.com/)，以自製 SVG 和動畫呈現旋轉星芒、跟隨游標的眼睛與散落的紙張。
 
 規格依據為課程講義《OS 彈性學習 GitHub 創意模擬器》。演算法與介面依課程規格實作，未複製參考專案程式碼。使用 [React](https://react.dev/)、[Vite](https://vite.dev/)、[TypeScript](https://www.typescriptlang.org/)、[Lucide 圖示](https://lucide.dev/license)、[Vitest](https://vitest.dev/) 與 [Playwright](https://playwright.dev/)。套件版本與授權資訊見 package-lock.json。
